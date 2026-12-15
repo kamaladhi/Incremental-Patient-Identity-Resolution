@@ -44,3 +44,24 @@ def test_dob_year_corruption_handles_leap_day() -> None:
 
     assert corruption in {"dob_day_shift", "dob_year_shift"}
     assert mutated.month in range(1, 13)
+
+
+def test_harder_generator_produces_expected_cohorts_and_year_only_dobs(tmp_path: Path) -> None:
+    import csv
+    from app.matching.normalize import normalize_record
+
+    generated = tmp_path / "generated"
+    summary = generate_dataset(entity_count=100, seed=42, output_dir=generated)
+    assert summary["records"] == 200
+    assert summary["hard_negative_entities"] > 0
+
+    with (generated / "cohorts.csv").open(newline="", encoding="utf-8") as handle:
+        cohort_rows = list(csv.DictReader(handle))
+    cohorts = {row["cohort"] for row in cohort_rows}
+    assert {"twin_lookalike", "family_lookalike", "sparse"}.issubset(cohorts)
+    assert all(row.get("household_id") for row in cohort_rows)
+
+    norm = normalize_record({"source_system": "clinic_a", "date_of_birth": "1988"})
+    assert norm["dob"] is None
+    assert norm["dob_quality"] == "invalid"
+    assert norm["birth_year"] == 1988

@@ -92,10 +92,12 @@ def group_candidates(
     bridge_threshold = min(0.995, auto_threshold + bridge_margin)
 
     for (left_index, right_index), probability in edges:
-        left, right = records[left_index], records[right_index]
         pair = (left_index, right_index)
         conflict = pair in cannot_link
+        if not conflict and probability < review_threshold:
+            continue
 
+        left, right = records[left_index], records[right_index]
         detail = {
             "record_a": left.get("record_id"),
             "record_b": right.get("record_id"),
@@ -108,9 +110,8 @@ def group_candidates(
             rejected.append(detail)
             continue
         if probability < auto_threshold:
-            if probability >= review_threshold or conflict:
-                detail["queue_reason"] = "below_auto_threshold" if not conflict else "lookalike_conflict"
-                review_cases.append(detail)
+            detail["queue_reason"] = "below_auto_threshold"
+            review_cases.append(detail)
             continue
 
         root_left, root_right = find(left_index), find(right_index)
@@ -136,7 +137,6 @@ def group_candidates(
             rejected.append(detail)
             continue
 
-        # Deterministic union: root with the lowest record index remains canonical.
         new_root, old_root = sorted((root_left, root_right))
         parents[old_root] = new_root
         members[new_root] = left_members | right_members

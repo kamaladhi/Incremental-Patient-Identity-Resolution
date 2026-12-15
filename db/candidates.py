@@ -72,8 +72,6 @@ def fetch_linked_candidates(
     with conn.cursor(row_factory=dict_row) as cursor:
         cursor.execute(query, params)
         rows = cursor.fetchall()
-    # An OR across multiple passes can return each history record only once, but
-    # keep deduplication explicit so later query changes cannot duplicate evidence.
     by_record_id = {row["record_id"]: row for row in rows}
     return list(by_record_id.values())
 

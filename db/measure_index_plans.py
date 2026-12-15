@@ -38,7 +38,10 @@ def _candidate_query(normalized: dict[str, Any]) -> tuple[str, list[Any]]:
 
 def _explain(cursor: psycopg.Cursor, query: str, params: list[Any]) -> Any:
     cursor.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + query, params)
-    return cursor.fetchone()[0]
+    row = cursor.fetchone()
+    if row is None:
+        raise RuntimeError("EXPLAIN returned no rows")
+    return row["QUERY PLAN"] if isinstance(row, dict) else row[0]
 
 
 def capture_plans(dsn: str, output: Path) -> dict[str, Any]:

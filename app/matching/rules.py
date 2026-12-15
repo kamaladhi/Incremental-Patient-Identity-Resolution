@@ -19,7 +19,6 @@ def rule_score(left: dict[str, Any], right: dict[str, Any]) -> float:
         - 0.22 * features["gender_conflict"]
         - 0.32 * features["member_suffix_conflict"]
     )
-    # Agreement on a shared address or common name is never enough by itself.
     if features["address_similarity"] > 0.95 and features["phone_exact"] == 0:
         score -= 0.08
     return max(0.0, min(1.0, score))

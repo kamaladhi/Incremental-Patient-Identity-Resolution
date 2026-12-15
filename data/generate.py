@@ -32,18 +32,76 @@ RECORD_FIELDS = (
 )
 TRUTH_FIELDS = ("record_id", "entity_id")
 CORRUPTION_FIELDS = ("record_id", "entity_id", "field", "corruption")
-COHORT_FIELDS = ("entity_id", "cohort")
+COHORT_FIELDS = ("entity_id", "cohort", "household_id")
+COMMON_GIVEN_NAMES = (
+    "Aarav",
+    "Aditya",
+    "Ananya",
+    "Arjun",
+    "Diya",
+    "Ishaan",
+    "Kavya",
+    "Meera",
+    "Neha",
+    "Priya",
+    "Rahul",
+    "Rohan",
+    "Saanvi",
+    "Vihaan",
+    "Vikram",
+)
 NICKNAMES = {
-    "Aarav": ("Aru",),
-    "Ananya": ("Anu",),
-    "Arjun": ("Arju",),
-    "Diya": ("Di",),
-    "Ishaan": ("Ishu",),
-    "Kavya": ("Kavi",),
-    "Meera": ("Miri",),
-    "Rohan": ("Roh",),
-    "Saanvi": ("Sanu",),
-    "Vihaan": ("Vihu",),
+    "Aarav": ("Aru", "Aav"),
+    "Aditya": ("Adi", "Adit"),
+    "Ananya": ("Anu", "Ana"),
+    "Arjun": ("Arju", "Aj"),
+    "Diya": ("Di", "Dia"),
+    "Ishaan": ("Ishu", "Ish"),
+    "Kavya": ("Kavi", "Kav"),
+    "Meera": ("Miri", "Meeru"),
+    "Neha": ("Neh", "Nehu"),
+    "Priya": ("Piyu", "Pri"),
+    "Rahul": ("Rahu", "Rul"),
+    "Rohan": ("Roh", "Ro"),
+    "Saanvi": ("Sanu", "Sanvi"),
+    "Vihaan": ("Vihu", "Vih"),
+    "Vikram": ("Vik", "Vicky"),
+}
+COMMON_SURNAMES = (
+    "Sharma",
+    "Verma",
+    "Gupta",
+    "Patel",
+    "Kumar",
+    "Singh",
+    "Yadav",
+    "Reddy",
+    "Nair",
+    "Iyer",
+    "Joshi",
+    "Mehta",
+    "Mishra",
+    "Chopra",
+)
+TWIN_GIVEN_PAIRS = (
+    ("Aarav", "Aarnav"),
+    ("Aditya", "Adit"),
+    ("Ananya", "Anannya"),
+    ("Arjun", "Arnav"),
+    ("Diya", "Riya"),
+    ("Ishaan", "Ishan"),
+    ("Kavya", "Kavyan"),
+    ("Meera", "Mira"),
+    ("Neha", "Sneha"),
+    ("Priya", "Divya"),
+    ("Rahul", "Rakul"),
+    ("Rohan", "Mohan"),
+    ("Saanvi", "Sanvi"),
+    ("Vihaan", "Vihan"),
+    ("Vikram", "Vikrant"),
+)
+TWIN_GIVEN_LOOKUP = {left: right for left, right in TWIN_GIVEN_PAIRS} | {
+    right: left for left, right in TWIN_GIVEN_PAIRS
 }
 
 
@@ -60,13 +118,47 @@ def _format_dob(value: date, source: str, rng: random.Random) -> str:
 def _mutate_name(value: str, rng: random.Random) -> tuple[str, str]:
     if len(value) < 4:
         return value, "unchanged"
-    operation = rng.choice(("delete", "insert", "transpose"))
+    operation = rng.choice(("delete", "insert", "transpose", "vowel_swap"))
     index = rng.randint(1, len(value) - 2)
     if operation == "delete":
         return value[:index] + value[index + 1 :], "name_typo_delete"
     if operation == "insert":
         return value[:index] + value[index] + value[index:], "name_typo_repeat"
+    if operation == "vowel_swap":
+        vowels = {"a": "e", "e": "i", "i": "e", "o": "u", "u": "o"}
+        for pos in range(1, len(value) - 1):
+            lower = value[pos].lower()
+            if lower in vowels:
+                repl = vowels[lower].upper() if value[pos].isupper() else vowels[lower]
+                return value[:pos] + repl + value[pos + 1 :], "name_typo_vowel_swap"
     return value[:index] + value[index + 1] + value[index] + value[index + 2 :], "name_typo_transpose"
+
+
+def _mutate_phone(phone_raw: str, rng: random.Random) -> str:
+    digits = "".join(char for char in phone_raw if char.isdigit())
+    if not digits:
+        return phone_raw
+    position = rng.randrange(len(digits))
+    replacement = str((int(digits[position]) + rng.randrange(1, 10)) % 10)
+    return digits[:position] + replacement + digits[position + 1 :]
+
+
+def _mutate_member(member_raw: str, rng: random.Random) -> str:
+    digits = list(member_raw)
+    if not digits:
+        return member_raw
+    position = rng.randrange(len(digits))
+    digits[position] = str((int(digits[position]) + rng.randrange(1, 10)) % 10)
+    return "".join(digits)
+
+
+def _twin_first_name(base_first: str, rng: random.Random) -> str:
+    if base_first in TWIN_GIVEN_LOOKUP:
+        return TWIN_GIVEN_LOOKUP[base_first]
+    if len(base_first) >= 4:
+        suffix = "i" if base_first.casefold().endswith("a") else "a"
+        return base_first[:-1] + suffix if rng.random() < 0.5 else base_first + suffix
+    return base_first + "a"
 
 
 def _mutate_dob(value: date, rng: random.Random) -> tuple[date, str]:
@@ -78,7 +170,7 @@ def _mutate_dob(value: date, rng: random.Random) -> tuple[date, str]:
     target_year = max(1920, min(2010, value.year + rng.choice((-1, 1))))
     try:
         shifted = value.replace(year=target_year)
-    except ValueError:  # February 29 in a non-leap target year.
+    except ValueError:
         shifted = value.replace(year=target_year, day=28)
     return shifted, "dob_year_shift"
 
@@ -89,6 +181,24 @@ def _write_csv(path: Path, fields: tuple[str, ...], rows: list[dict[str, Any]]) 
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def _shift_dob_years(value: date, years: int) -> date:
+    target_year = max(1920, min(2020, value.year + years))
+    try:
+        return value.replace(year=target_year)
+    except ValueError:
+        return value.replace(year=target_year, day=28)
+
+
+def _format_ambiguous_dob(value: date, source: str) -> str:
+    if source == "lab_b":
+        return value.strftime("%m/%d/%Y")
+    if source == "pharmacy_c":
+        return value.strftime("%Y-%d-%m")
+    if source == "clinic_a":
+        return value.strftime("%d/%m/%Y")
+    return value.strftime("%d-%m-%Y")
 
 
 def generate_dataset(entity_count: int, seed: int, output_dir: Path) -> dict[str, int]:
@@ -105,57 +215,87 @@ def generate_dataset(entity_count: int, seed: int, output_dir: Path) -> dict[str
     corruptions: list[dict[str, Any]] = []
     cohorts: list[dict[str, str]] = []
     entity_sizes = (1, 2, 2, 2, 3)
-    household_addresses: dict[int, str] = {}
-    household_surnames: dict[int, str] = {}
-    household_phones: dict[int, str] = {}
-    twin_bases: dict[int, dict[str, Any]] = {}
+    block_addresses: dict[int, str] = {}
+    block_surnames: dict[int, str] = {}
+    block_phones: dict[int, str] = {}
+    block_anchors: dict[int, dict[str, Any]] = {}
     hard_negative_entities = 0
 
     for entity_number in range(entity_count):
         entity_id = f"ent_{entity_number + 1:07d}"
-        household_id = entity_number // 4
-        address = household_addresses.setdefault(household_id, fake.address().replace("\n", ", "))
-        first_name = fake.first_name()
-        last_name = fake.last_name()
-        if household_id not in household_surnames:
-            household_surnames[household_id] = last_name
-        last_name = household_surnames[household_id]
+        household_group = entity_number // 10
+        slot = entity_number % 10
+        sub_household = household_group * 2 + (0 if slot < 5 else 1)
+
+        address = block_addresses.setdefault(sub_household, fake.address().replace("\n", ", "))
+        if sub_household not in block_surnames:
+            block_surnames[sub_household] = (
+                rng.choice(COMMON_SURNAMES) if rng.random() < 0.45 else fake.last_name()
+            )
+        last_name = block_surnames[sub_household]
+        first_name = (
+            rng.choice(COMMON_GIVEN_NAMES) if rng.random() < 0.45 else fake.first_name()
+        )
         dob = fake.date_of_birth(minimum_age=1, maximum_age=90)
         gender = rng.choice(("F", "M", "O"))
-        phone_digits = "9" + "".join(str(rng.randrange(10)) for _ in range(9))
-        if household_id not in household_phones:
-            household_phones[household_id] = "9" + "".join(str(rng.randrange(10)) for _ in range(9))
-        if rng.random() < 0.15:
-            phone_digits = household_phones[household_id]
+        if sub_household not in block_phones:
+            block_phones[sub_household] = "9" + "".join(str(rng.randrange(10)) for _ in range(9))
+        phone_digits = (
+            block_phones[sub_household]
+            if rng.random() < 0.30
+            else "9" + "".join(str(rng.randrange(10)) for _ in range(9))
+        )
         member_number = "".join(str(rng.randrange(10)) for _ in range(12))
 
-        # Every hundredth entity pair is a deliberate twin/lookalike negative:
-        # same DOB, surname and household, but a different given name.
-        pair_number = entity_number // 2
-        if entity_number % 100 == 1:
-            base = twin_bases.get(pair_number)
-            if base is not None:
-                last_name = base["last_name"]
-                dob = base["dob"]
-                address = base["address"]
-                phone_digits = base["phone"]
-                first_name = base["first_name"] + (
-                    "i" if base["first_name"].casefold().endswith("a") else "a"
-                )
-                hard_negative_entities += 1
-        elif entity_number % 100 == 0:
-            twin_bases[pair_number] = {
+        cohort = "common_surname" if last_name in COMMON_SURNAMES else "shared_household"
+
+        if household_group % 2 == 0 and slot == 1:
+            block_anchors[household_group] = {
                 "first_name": first_name,
                 "last_name": last_name,
                 "dob": dob,
                 "address": address,
                 "phone": phone_digits,
             }
+            cohort = "twin_lookalike"
+        elif household_group % 2 == 0 and slot == 2:
+            anchor = block_anchors[household_group]
+            last_name = anchor["last_name"]
+            dob = anchor["dob"]
+            address = anchor["address"]
+            phone_digits = anchor["phone"] if rng.random() < 0.85 else phone_digits
+            first_name = _twin_first_name(anchor["first_name"], rng)
+            cohort = "twin_lookalike"
+            hard_negative_entities += 1
+        elif slot in (3, 4):
+            if household_group not in block_anchors:
+                block_anchors[household_group] = {
+                    "first_name": first_name,
+                    "last_name": last_name,
+                    "dob": dob,
+                    "address": address,
+                    "phone": block_phones[sub_household],
+                }
+            anchor = block_anchors[household_group]
+            last_name = anchor["last_name"]
+            address = anchor["address"]
+            phone_digits = anchor["phone"] if rng.random() < 0.75 else phone_digits
+            year_offset = rng.choice((-28, -24, -4, -2, 2, 4, 24, 28))
+            dob = _shift_dob_years(anchor["dob"], year_offset)
+            if rng.random() < 0.35 and first_name[0] != anchor["first_name"][0]:
+                same_initial = [n for n in COMMON_GIVEN_NAMES if n[0] == anchor["first_name"][0]]
+                if same_initial:
+                    first_name = rng.choice(same_initial)
+            cohort = "family_lookalike"
+            hard_negative_entities += 1
+        elif slot in (7, 8) and (household_group % 4 != 0 or slot == 8):
+            cohort = "sparse"
 
         cohorts.append(
             {
                 "entity_id": entity_id,
-                "cohort": "twin_lookalike" if entity_number % 100 in (0, 1) else "shared_household",
+                "cohort": cohort,
+                "household_id": f"hh_{household_group:06d}",
             }
         )
 
@@ -176,9 +316,8 @@ def generate_dataset(entity_count: int, seed: int, output_dir: Path) -> dict[str
         elif record_count == 2:
             selected_sources = chosen_sources[:2]
         else:
-            # Three records, with a small chance of a same-source duplicate.
             selected_sources = chosen_sources[:2]
-            selected_sources.append(chosen_sources[0] if rng.random() < 0.08 else chosen_sources[2])
+            selected_sources.append(chosen_sources[0] if rng.random() < 0.10 else chosen_sources[2])
 
         for copy_number, source in enumerate(selected_sources, start=1):
             record_id = f"rec_{len(records) + 1:09d}"
@@ -198,7 +337,6 @@ def generate_dataset(entity_count: int, seed: int, output_dir: Path) -> dict[str
                 "extra_field": "",
             }
 
-            # Source-specific presentation variation, followed by controlled record noise.
             if source == "clinic_a":
                 row["phone"] = f"+91-{row['phone'][:5]}-{row['phone'][5:]}"
             elif source == "lab_b":
@@ -210,47 +348,89 @@ def generate_dataset(entity_count: int, seed: int, output_dir: Path) -> dict[str
             else:
                 row["phone"] = f"{row['phone'][:5]} {row['phone'][5:]}"
 
+            is_sparse = cohort == "sparse"
+
             if rng.random() < 0.12:
-                field = rng.choice(("first_name", "last_name", "phone", "address", "member_number_partial"))
-                row[field] = ""
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": field, "corruption": "missing"})
-            if rng.random() < 0.10:
-                field = rng.choice(("first_name", "last_name"))
-                value, kind = _mutate_name(str(row[field]), rng)
-                row[field] = value
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": field, "corruption": kind})
-            if rng.random() < 0.03:
-                row["first_name"], row["last_name"] = row["last_name"], row["first_name"]
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name,last_name", "corruption": "name_parts_swapped"})
-            if rng.random() < 0.035 and row["first_name"]:
-                row["first_name"] = f"{row['first_name'][0]}."
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name", "corruption": "first_name_initial"})
-            if rng.random() < 0.04:
-                value = str(row["first_name"])
-                nicknames = NICKNAMES.get(value.title())
-                if nicknames:
-                    row["first_name"] = rng.choice(nicknames)
-                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name", "corruption": "nickname"})
-            if rng.random() < 0.06:
+                row["address"] = fake.address().replace("\n", ", ")
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "address", "corruption": "old_or_changed_address"})
+                if rng.random() < 0.70:
+                    if rng.random() < 0.50:
+                        row["phone"] = ""
+                        corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "phone", "corruption": "missing_after_move"})
+                    else:
+                        row["phone"] = "9" + "".join(str(rng.randrange(10)) for _ in range(9))
+                        corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "phone", "corruption": "changed_phone"})
+                if rng.random() < 0.45:
+                    row["member_number_partial"] = ""
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "member_number_partial", "corruption": "missing"})
+
+            if rng.random() < 0.14:
+                name_op = rng.random()
+                if name_op < 0.45:
+                    field = rng.choice(("first_name", "last_name"))
+                    value, kind = _mutate_name(str(row[field]), rng)
+                    row[field] = value
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": field, "corruption": kind})
+                elif name_op < 0.70:
+                    nicknames = NICKNAMES.get(canonical["first_name"].title())
+                    if nicknames:
+                        row["first_name"] = rng.choice(nicknames)
+                        corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name", "corruption": "nickname"})
+                elif name_op < 0.85 and row["first_name"]:
+                    row["first_name"] = f"{row['first_name'][0]}."
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name", "corruption": "first_name_initial"})
+                else:
+                    row["first_name"], row["last_name"] = row["last_name"], row["first_name"]
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name,last_name", "corruption": "name_parts_swapped"})
+
+                if rng.random() < 0.45 and row["date_of_birth"]:
+                    mutated, kind = _mutate_dob(canonical["dob"], rng)
+                    row["date_of_birth"] = _format_dob(mutated, source, rng)
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "date_of_birth", "corruption": kind})
+                elif rng.random() < 0.40 and row["member_number_partial"]:
+                    row["member_number_partial"] = _mutate_member(str(row["member_number_partial"]), rng)
+                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "member_number_partial", "corruption": "member_suffix_digit_change"})
+
+            dob_roll = rng.random()
+            if (is_sparse and dob_roll < 0.18) or (not is_sparse and dob_roll < 0.025):
+                row["date_of_birth"] = ""
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "date_of_birth", "corruption": "missing"})
+            elif (is_sparse and dob_roll < 0.60) or (not is_sparse and dob_roll < 0.085):
+                row["date_of_birth"] = str(canonical["dob"].year)
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "date_of_birth", "corruption": "dob_year_only"})
+            elif rng.random() < 0.035:
+                row["date_of_birth"] = _format_ambiguous_dob(canonical["dob"], source)
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "date_of_birth", "corruption": "dob_ambiguous_format"})
+
+            drop_pool = ["phone", "address", "member_number_partial", "gender", "first_name"]
+            if is_sparse:
+                drop_count = rng.choice((1, 2, 2, 3))
+                for field in rng.sample(drop_pool, k=drop_count):
+                    if row[field]:
+                        row[field] = ""
+                        corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": field, "corruption": "missing"})
+            else:
+                if rng.random() < 0.18:
+                    drop_count = 2 if rng.random() < 0.28 else 1
+                    for field in rng.sample(drop_pool, k=drop_count):
+                        if row[field]:
+                            row[field] = ""
+                            corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": field, "corruption": "missing"})
+
+            if rng.random() < 0.08 and row["first_name"] and "." not in str(row["first_name"]):
+                value, kind = _mutate_name(str(row["first_name"]), rng)
+                row["first_name"] = value
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "first_name", "corruption": kind})
+            if rng.random() < 0.06 and row["phone"]:
+                row["phone"] = _mutate_phone(str(row["phone"]), rng)
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "phone", "corruption": "phone_digit_change"})
+            if rng.random() < 0.07 and row["member_number_partial"]:
+                row["member_number_partial"] = _mutate_member(str(row["member_number_partial"]), rng)
+                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "member_number_partial", "corruption": "member_suffix_digit_change"})
+            if rng.random() < 0.05 and row["date_of_birth"] and len(str(row["date_of_birth"])) > 4:
                 mutated, kind = _mutate_dob(canonical["dob"], rng)
                 row["date_of_birth"] = _format_dob(mutated, source, rng)
                 corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "date_of_birth", "corruption": kind})
-            if rng.random() < 0.045 and row["phone"]:
-                digits = "".join(char for char in row["phone"] if char.isdigit())
-                if digits:
-                    position = rng.randrange(len(digits))
-                    replacement = str((int(digits[position]) + rng.randrange(1, 10)) % 10)
-                    row["phone"] = digits[:position] + replacement + digits[position + 1 :]
-                    corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "phone", "corruption": "phone_digit_change"})
-            if rng.random() < 0.07 and row["member_number_partial"]:
-                digits = list(row["member_number_partial"])
-                position = rng.randrange(len(digits))
-                digits[position] = str((int(digits[position]) + rng.randrange(1, 10)) % 10)
-                row["member_number_partial"] = "".join(digits)
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "member_number_partial", "corruption": "member_suffix_digit_change"})
-            if rng.random() < 0.08:
-                row["address"] = fake.address().replace("\n", ", ")
-                corruptions.append({"record_id": record_id, "entity_id": entity_id, "field": "address", "corruption": "old_or_changed_address"})
 
             records.append(row)
             truth.append({"record_id": record_id, "entity_id": entity_id})

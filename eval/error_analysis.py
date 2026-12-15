@@ -102,6 +102,18 @@ def analyze_dev_errors(
         for edge in grouping.review_cases
     }
     error_source_pairs: Counter[str] = Counter()
+    error_cohorts: Counter[str] = Counter()
+    error_missing_buckets: Counter[str] = Counter()
+    error_corruption_buckets: Counter[str] = Counter()
+    core_fields = ("first_name", "last_name", "date_of_birth", "gender", "phone", "address", "member_number_partial")
+
+    def _bucket(count: int) -> str:
+        if count == 0:
+            return "0"
+        if count == 1:
+            return "1"
+        return "2+"
+
     for error_type, error_pairs in (
         ("false_merge", false_merges),
         ("missed_link", missed_links),
@@ -111,6 +123,27 @@ def analyze_dev_errors(
                 sorted((by_id[left_id]["source_system"], by_id[right_id]["source_system"]))
             )
             error_source_pairs[f"{error_type}:{source_pair}"] += 1
+            cohort_l = entity_cohort.get(truth[left_id], "unknown")
+            cohort_r = entity_cohort.get(truth[right_id], "unknown")
+            cohort_key = cohort_l if cohort_l == cohort_r else "|".join(sorted((cohort_l, cohort_r)))
+            error_cohorts[f"{error_type}:{cohort_key}"] += 1
+
+            missing_count = sum(
+                1
+                for rec in (by_id[left_id], by_id[right_id])
+                for field in core_fields
+                if not str(rec.get(field) or "").strip()
+            )
+            error_missing_buckets[f"{error_type}:{_bucket(missing_count)}"] += 1
+
+            corr_count = len(corruption_by_record.get(left_id, [])) + len(
+                corruption_by_record.get(right_id, [])
+            )
+            error_corruption_buckets[f"{error_type}:{_bucket(corr_count)}"] += 1
+
+    review_queue_breakdown = Counter(
+        str(item.get("queue_reason", "unknown")) for item in grouping.review_cases
+    )
 
     def example(pair: tuple[str, str]) -> dict[str, Any]:
         left_id, right_id = pair
@@ -188,8 +221,13 @@ def analyze_dev_errors(
             else 1.0,
             "missed_links_with_candidate": sum(pair in score_by_ids for pair in missed_links),
             "missed_links_queued_for_review": sum(pair in review_pairs for pair in missed_links),
+            "total_review_queue_cases": len(grouping.review_cases),
         },
+        "review_queue_breakdown": dict(sorted(review_queue_breakdown.items())),
         "error_counts_by_type_and_source_pair": dict(sorted(error_source_pairs.items())),
+        "error_counts_by_type_and_cohort": dict(sorted(error_cohorts.items())),
+        "error_counts_by_type_and_missing_fields": dict(sorted(error_missing_buckets.items())),
+        "error_counts_by_type_and_corruption_count": dict(sorted(error_corruption_buckets.items())),
         "false_merge_examples": [example(pair) for pair in false_examples],
         "missed_link_examples": [example(pair) for pair in missed_examples],
         "note": "Examples use development labels for diagnosis only; they are not threshold-tuning instructions.",

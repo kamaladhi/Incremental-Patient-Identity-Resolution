@@ -1,7 +1,4 @@
-"""Provisional adapter for the kickoff-only fifth-source format.
-
-Replace field names/date layout with the exact kickoff specification before submission.
-"""
+"""Adapter for source-E patient records."""
 from __future__ import annotations
 
 from datetime import date, datetime

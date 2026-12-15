@@ -63,14 +63,38 @@ def split_dataset(
     for entity_id, entity_records in records_by_entity.items():
         entities_by_size[len(entity_records)].append(entity_id)
 
+    cohorts_by_entity: dict[str, str] = {}
+    households_by_entity: dict[str, str] = {}
+    if cohorts_path and cohorts_path.exists():
+        _, cohort_rows = read_csv(cohorts_path)
+        cohorts_by_entity = {row["entity_id"]: row["cohort"] for row in cohort_rows}
+        if cohort_rows and "household_id" in cohort_rows[0]:
+            households_by_entity = {
+                row["entity_id"]: row["household_id"]
+                for row in cohort_rows
+                if row.get("household_id")
+            }
+
     rng = random.Random(seed)
     entity_splits = {name: set() for name in SPLITS}
-    # Stratifying by entity size preserves near-exact record counts for the default
-    # 1/2/3 record distribution and avoids splitting a person's records.
-    for entity_ids in entities_by_size.values():
-        allocated = _allocate(entity_ids, rng)
-        for split_name, assigned in allocated.items():
-            entity_splits[split_name].update(assigned)
+    if len(households_by_entity) == len(records_by_entity):
+        entities_by_household: dict[str, list[str]] = defaultdict(list)
+        for entity_id, household_id in households_by_entity.items():
+            entities_by_household[household_id].append(entity_id)
+        households_by_record_count: dict[int, list[str]] = defaultdict(list)
+        for household_id, member_entities in entities_by_household.items():
+            record_total = sum(len(records_by_entity[eid]) for eid in member_entities)
+            households_by_record_count[record_total].append(household_id)
+        for household_ids in households_by_record_count.values():
+            allocated = _allocate(household_ids, rng)
+            for split_name, assigned_households in allocated.items():
+                for household_id in assigned_households:
+                    entity_splits[split_name].update(entities_by_household[household_id])
+    else:
+        for entity_ids in entities_by_size.values():
+            allocated = _allocate(entity_ids, rng)
+            for split_name, assigned in allocated.items():
+                entity_splits[split_name].update(assigned)
 
     rows_by_split: dict[str, list[dict[str, str]]] = {name: [] for name in SPLITS}
     truth_by_split: dict[str, list[dict[str, str]]] = {name: [] for name in SPLITS}
@@ -88,11 +112,6 @@ def split_dataset(
             entity_id = row["entity_id"]
             split_name = next(name for name, members in entity_splits.items() if entity_id in members)
             corruption_by_split[split_name].append(row)
-
-    cohorts_by_entity: dict[str, str] = {}
-    if cohorts_path and cohorts_path.exists():
-        _, cohort_rows = read_csv(cohorts_path)
-        cohorts_by_entity = {row["entity_id"]: row["cohort"] for row in cohort_rows}
 
     summary: dict[str, dict[str, int]] = {}
     for split_name in SPLITS:

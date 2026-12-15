@@ -56,8 +56,6 @@ def normalize_phone(value: Any) -> tuple[str | None, str | None]:
     digits = re.sub(r"\D", "", str(value))
     if not digits:
         return None, None
-    # Synthetic phone data uses 10-digit Indian mobile numbers. Retain the last
-    # 10 digits when a country/trunk prefix is present and suffix for broader blocks.
     canonical = digits[-10:] if len(digits) > 10 else digits
     return canonical, canonical[-7:] if len(canonical) >= 7 else None
 
@@ -84,6 +82,13 @@ def normalize_record(record: dict[str, Any], normalization_version: str = "norm-
     family = normalize_text(record.get("last_name"))
     full_name = " ".join(part for part in (given, family) if part) or None
     dob, dob_quality = parse_dob(record.get("date_of_birth"), source)
+    birth_year: int | None = dob.year if dob else None
+    if birth_year is None:
+        raw_dob = str(record.get("date_of_birth") or "").strip()
+        if re.fullmatch(r"\d{4}", raw_dob):
+            parsed_year = int(raw_dob)
+            if 1900 <= parsed_year <= date.today().year:
+                birth_year = parsed_year
     phone, phone_suffix = normalize_phone(record.get("phone"))
     gender_raw = normalize_text(record.get("gender"))
     gender_map = {
@@ -104,7 +109,7 @@ def normalize_record(record: dict[str, Any], normalization_version: str = "norm-
         "family_key": soundex(family),
         "dob": dob,
         "dob_quality": dob_quality,
-        "birth_year": dob.year if dob else None,
+        "birth_year": birth_year,
         "gender": gender,
         "phone_norm": phone,
         "phone_suffix": phone_suffix,

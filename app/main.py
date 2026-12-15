@@ -168,7 +168,6 @@ def process_late_batch(request: LateBatchRequest) -> dict[str, Any]:
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        # Keep database driver details out of the public response.
         raise HTTPException(status_code=503, detail="Late-batch processing failed") from exc
 
 

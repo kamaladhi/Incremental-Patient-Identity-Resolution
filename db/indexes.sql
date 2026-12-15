@@ -1,5 +1,3 @@
--- Candidate-retrieval indexes. Run only after loading representative history.
--- Capture EXPLAIN (ANALYZE, BUFFERS) for the matching SELECT before and after these.
 CREATE INDEX IF NOT EXISTS ix_norm_phone_birth_year
     ON normalized_record(phone_suffix, birth_year) WHERE phone_suffix IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_norm_family_birth_year

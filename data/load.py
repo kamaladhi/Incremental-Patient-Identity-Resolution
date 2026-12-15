@@ -102,7 +102,6 @@ def _load_records_on_connection(
 
 
 def _fetch_ids(cur: psycopg.Cursor, records: list[dict[str, str]]) -> dict[tuple[str, str], int]:
-    # Use a temporary table to avoid parameter limits for the full 200k dataset.
     cur.execute(
         "CREATE TEMP TABLE requested_source_ids "
         "(source_system TEXT NOT NULL, source_record_id TEXT NOT NULL) ON COMMIT DROP"

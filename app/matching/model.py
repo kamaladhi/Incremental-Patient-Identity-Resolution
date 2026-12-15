@@ -29,6 +29,8 @@ class PairModel:
         return self.calibrator.predict_proba(raw.reshape(-1, 1))[:, 1]
 
     def raw_predict_proba(self, rows: list[dict[str, float]]) -> np.ndarray:
+        if not rows:
+            return np.empty(0, dtype=float)
         matrix = np.asarray([[row[name] for name in self.feature_names] for row in rows], dtype=float)
         return self.classifier.predict_proba(matrix)[:, 1]
 
