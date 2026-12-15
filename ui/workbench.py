@@ -30,7 +30,7 @@ def api_call(path: str, method: str = "GET", payload: Any | None = None) -> Any:
         headers={"Content-Type": "application/json"},
     )
     try:
-        with urlopen(request, timeout=30) as response:
+        with urlopen(request, timeout=120) as response:
             raw = response.read()
             return json.loads(raw) if raw else {}
     except HTTPError as exc:
@@ -53,10 +53,14 @@ with tab_match:
     if uploaded and st.button("Run matching", key="run_match"):
         try:
             records = csv_records(uploaded)
-            result = api_call(
-                "/match", method="POST", payload={"records": records, "persist": True}
-            )
-            st.session_state["last_match_result"] = result
+            if records and "registry_id" in records[0] and "source_system" not in records[0]:
+                st.warning("This file uses the source-E schema (`registry_id`). Switch to the **Late batch** tab to process it.")
+            else:
+                with st.spinner("Matching and persisting batch..."):
+                    result = api_call(
+                        "/match", method="POST", payload={"records": records, "persist": True}
+                    )
+                st.session_state["last_match_result"] = result
         except Exception as exc:
             st.error(str(exc))
 
@@ -93,11 +97,12 @@ with tab_late:
     late_upload = st.file_uploader("Upload source-E CSV", type=["csv"], key="late_csv")
     if late_upload and st.button("Process late batch", key="run_late"):
         try:
-            result = api_call(
-                "/batches/late",
-                method="POST",
-                payload={"records": csv_records(late_upload)},
-            )
+            with st.spinner("Linking source-E records against indexed history..."):
+                result = api_call(
+                    "/batches/late",
+                    method="POST",
+                    payload={"records": csv_records(late_upload)},
+                )
             st.session_state["last_late_result"] = result
         except Exception as exc:
             st.error(str(exc))
