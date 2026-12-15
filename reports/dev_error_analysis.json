@@ -1,0 +1,631 @@
+{
+  "split": "dev",
+  "records": 20000,
+  "overall": {
+    "pairwise_precision": 1.0,
+    "pairwise_recall": 0.9648333333333333,
+    "pairwise_f1": 0.982101959453728,
+    "b3_precision": 1.0,
+    "b3_recall": 0.9826333333333332,
+    "b3_f1": 0.9912406059281427,
+    "true_positive_pairs": 11578,
+    "predicted_positive_pairs": 11578,
+    "true_positive_pairs_total": 12000,
+    "impure_predicted_clusters": 0,
+    "split_true_entities": 310,
+    "largest_predicted_cluster": 3
+  },
+  "counts": {
+    "false_merge_pairs": 0,
+    "missed_same_entity_pairs": 422,
+    "candidate_pairs": 23804,
+    "candidate_recall": 0.9745,
+    "missed_links_with_candidate": 182,
+    "missed_links_queued_for_review": 182
+  },
+  "error_counts_by_type_and_source_pair": {
+    "missed_link:clinic_a|clinic_a": 2,
+    "missed_link:clinic_a|clinic_d": 66,
+    "missed_link:clinic_a|lab_b": 75,
+    "missed_link:clinic_a|pharmacy_c": 66,
+    "missed_link:clinic_d|lab_b": 76,
+    "missed_link:clinic_d|pharmacy_c": 65,
+    "missed_link:lab_b|lab_b": 1,
+    "missed_link:lab_b|pharmacy_c": 71
+  },
+  "false_merge_examples": [],
+  "missed_link_examples": [
+    {
+      "record_a": {
+        "record_id": "rec_000186039",
+        "source_system": "lab_b",
+        "first_name": "NIDRA",
+        "last_name": "Bhatia",
+        "date_of_birth": "30/04/1941",
+        "gender": "F",
+        "phone": "+91 9218268608",
+        "address": "84/946, Mannan Ganj, Nellore-949621",
+        "member_number_partial": "2283"
+      },
+      "record_b": {
+        "record_id": "rec_000186040",
+        "source_system": "clinic_a",
+        "first_name": "Nidra",
+        "last_name": "Bhatia",
+        "date_of_birth": "1941-04-30",
+        "gender": "F",
+        "phone": "+91-92182-68608",
+        "address": "84/946, Mannan Ganj, Nellore-949621",
+        "member_number_partial": "2983"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000186039": [
+          "member_number_partial:member_suffix_digit_change"
+        ],
+        "rec_000186040": []
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000186039",
+        "record_b": "rec_000186040",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000171138",
+        "source_system": "clinic_a",
+        "first_name": "Ryan",
+        "last_name": "Salvi",
+        "date_of_birth": "1986-07-07",
+        "gender": "O",
+        "phone": "+91-97648-96923",
+        "address": "H.No. 80, Agarwal Path, Bhind 893641",
+        "member_number_partial": "6490"
+      },
+      "record_b": {
+        "record_id": "rec_000171139",
+        "source_system": "lab_b",
+        "first_name": "RYAN",
+        "last_name": "Salvi",
+        "date_of_birth": "07/07/1986",
+        "gender": "O",
+        "phone": "+91 9764896923",
+        "address": "H.No. 80, Agarwal Path, Bhind 893641",
+        "member_number_partial": "2490"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000171138": [
+          "member_number_partial:member_suffix_digit_change"
+        ],
+        "rec_000171139": []
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000171138",
+        "record_b": "rec_000171139",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 1.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000162868",
+        "source_system": "clinic_a",
+        "first_name": "Triya",
+        "last_name": "Nazareth",
+        "date_of_birth": "1969-03-14",
+        "gender": "O",
+        "phone": "+91-94064-60003",
+        "address": "545, Batta Street, Bhilai-543763",
+        "member_number_partial": "9883"
+      },
+      "record_b": {
+        "record_id": "rec_000162870",
+        "source_system": "pharmacy_c",
+        "first_name": "Triya",
+        "last_name": "NAZARETH",
+        "date_of_birth": "14-03-1969",
+        "gender": "O",
+        "phone": "09406460003",
+        "address": "545, Batta Street, Bhilai-543763",
+        "member_number_partial": "9873"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000162868": [],
+        "rec_000162870": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000162868",
+        "record_b": "rec_000162870",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000146838",
+        "source_system": "pharmacy_c",
+        "first_name": "Rudra",
+        "last_name": "DUA",
+        "date_of_birth": "24-10-1951",
+        "gender": "M",
+        "phone": "09516334289",
+        "address": "28/65, Bahri Road, Vellore-352550",
+        "member_number_partial": "2545"
+      },
+      "record_b": {
+        "record_id": "rec_000146840",
+        "source_system": "clinic_d",
+        "first_name": "Rudra",
+        "last_name": "Dua",
+        "date_of_birth": "19511024",
+        "gender": "M",
+        "phone": "95163 34289",
+        "address": "28/65, Bahri Road, Vellore-352550",
+        "member_number_partial": "2547"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000146838": [],
+        "rec_000146840": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000146838",
+        "record_b": "rec_000146840",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000139159",
+        "source_system": "clinic_d",
+        "first_name": "Advik",
+        "last_name": "Rana",
+        "date_of_birth": "19981008",
+        "gender": "O",
+        "phone": "92356 92434",
+        "address": "85/49, Bhat Zila, Nashik-639008",
+        "member_number_partial": "8853"
+      },
+      "record_b": {
+        "record_id": "rec_000139160",
+        "source_system": "lab_b",
+        "first_name": "ADVIK",
+        "last_name": "Rana",
+        "date_of_birth": "08/10/1998",
+        "gender": "O",
+        "phone": "+91 9235692434",
+        "address": "85/49, Bhat Zila, Nashik-639008",
+        "member_number_partial": "8873"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000139159": [],
+        "rec_000139160": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000139159",
+        "record_b": "rec_000139160",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000105458",
+        "source_system": "clinic_d",
+        "first_name": "Nilima",
+        "last_name": "Lad",
+        "date_of_birth": "19470910",
+        "gender": "M",
+        "phone": "90901 08823",
+        "address": "59/28, Badal Circle, Khammam-052253",
+        "member_number_partial": "6355"
+      },
+      "record_b": {
+        "record_id": "rec_000105459",
+        "source_system": "pharmacy_c",
+        "first_name": "Nilima",
+        "last_name": "LAD",
+        "date_of_birth": "10-09-1947",
+        "gender": "M",
+        "phone": "09090108823",
+        "address": "59/28, Badal Circle, Khammam-052253",
+        "member_number_partial": "6353"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000105458": [],
+        "rec_000105459": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000105458",
+        "record_b": "rec_000105459",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000105038",
+        "source_system": "pharmacy_c",
+        "first_name": "Sanaya",
+        "last_name": "GARG",
+        "date_of_birth": "10-02-1999",
+        "gender": "O",
+        "phone": "09813396834",
+        "address": "H.No. 80, Tripathi Path, Bhind 676820",
+        "member_number_partial": "9264"
+      },
+      "record_b": {
+        "record_id": "rec_000105040",
+        "source_system": "clinic_d",
+        "first_name": "Sanaya",
+        "last_name": "Garg",
+        "date_of_birth": "19990210",
+        "gender": "O",
+        "phone": "98133 96834",
+        "address": "H.No. 80, Tripathi Path, Bhind 676820",
+        "member_number_partial": "3264"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000105038": [
+          "member_number_partial:member_suffix_digit_change"
+        ],
+        "rec_000105040": []
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000105038",
+        "record_b": "rec_000105040",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000101268",
+        "source_system": "clinic_d",
+        "first_name": "Champak",
+        "last_name": "Khatri",
+        "date_of_birth": "19630923",
+        "gender": "F",
+        "phone": "95065 03276",
+        "address": "23/48, Ray, Raichur-326461",
+        "member_number_partial": "4821"
+      },
+      "record_b": {
+        "record_id": "rec_000101270",
+        "source_system": "pharmacy_c",
+        "first_name": "Champak",
+        "last_name": "KHATRI",
+        "date_of_birth": "24-09-1963",
+        "gender": "F",
+        "phone": "09506503276",
+        "address": "23/48, Ray, Raichur-326461",
+        "member_number_partial": "4841"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000101268": [
+          "date_of_birth:dob_day_shift"
+        ],
+        "rec_000101270": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000101268",
+        "record_b": "rec_000101270",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 0.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000096049",
+        "source_system": "clinic_a",
+        "first_name": "Anusha",
+        "last_name": "Batra",
+        "date_of_birth": "2017-11-03",
+        "gender": "O",
+        "phone": "+91-91180-91884",
+        "address": "H.No. 46, Bala Zila, Siwan-233026",
+        "member_number_partial": "6999"
+      },
+      "record_b": {
+        "record_id": "rec_000096050",
+        "source_system": "pharmacy_c",
+        "first_name": "Anusha",
+        "last_name": "BATRA",
+        "date_of_birth": "03-11-2017",
+        "gender": "O",
+        "phone": "09118091884",
+        "address": "H.No. 46, Bala Zila, Siwan-233026",
+        "member_number_partial": "9999"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000096049": [
+          "member_number_partial:member_suffix_digit_change"
+        ],
+        "rec_000096050": []
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000096049",
+        "record_b": "rec_000096050",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    },
+    {
+      "record_a": {
+        "record_id": "rec_000045678",
+        "source_system": "lab_b",
+        "first_name": "RANBIR",
+        "last_name": "Sahota",
+        "date_of_birth": "03/05/2017",
+        "gender": "O",
+        "phone": "+91 9826123132",
+        "address": "78/476, Nagy Marg, Haridwar 357265",
+        "member_number_partial": "9093"
+      },
+      "record_b": {
+        "record_id": "rec_000045680",
+        "source_system": "clinic_d",
+        "first_name": "Ranbir",
+        "last_name": "Sahota",
+        "date_of_birth": "20170503",
+        "gender": "O",
+        "phone": "98261 23132",
+        "address": "78/476, Nagy Marg, Haridwar 357265",
+        "member_number_partial": "9091"
+      },
+      "cohort": "shared_household",
+      "corruptions": {
+        "rec_000045678": [],
+        "rec_000045680": [
+          "member_number_partial:member_suffix_digit_change"
+        ]
+      },
+      "candidate_generated": true,
+      "pair_score": 0.9999451652007448,
+      "accepted_as_direct_edge": false,
+      "queued_for_review": true,
+      "decision_evidence": {
+        "record_a": "rec_000045678",
+        "record_b": "rec_000045680",
+        "score": 0.9999451652007448,
+        "reason_codes": [
+          "EXACT_PHONE",
+          "DOB_EXACT",
+          "FAMILY_EXACT",
+          "MEMBER_SUFFIX_CONFLICT"
+        ],
+        "queue_reason": "cluster_contains_lookalike_conflict"
+      },
+      "feature_snapshot": {
+        "given_similarity": 1.0,
+        "family_similarity": 1.0,
+        "dob_exact": 1.0,
+        "dob_day_month_swap": 0.0,
+        "gender_conflict": 0.0,
+        "phone_exact": 1.0,
+        "address_similarity": 1.0,
+        "member_suffix_agree": 0.0,
+        "member_suffix_conflict": 1.0
+      },
+      "diagnostic_hint": "Inspect pair evidence and grouping guards; do not change thresholds from this example alone."
+    }
+  ],
+  "note": "Examples use development labels for diagnosis only; they are not threshold-tuning instructions."
+}

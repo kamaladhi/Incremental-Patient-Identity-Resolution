@@ -1,0 +1,10 @@
+fastapi==0.142.2
+uvicorn==0.30.1
+psycopg[binary]==3.3.10
+pandas==2.3.3
+scikit-learn==1.8.0
+rapidfuzz==3.14.5
+Faker==40.66.0
+streamlit==1.65.0
+pytest==9.0.3
+httpx==0.28.1

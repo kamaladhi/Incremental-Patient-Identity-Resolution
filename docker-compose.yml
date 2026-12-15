@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-valuehealth}
+      POSTGRES_USER: ${POSTGRES_USER:-valuehealth}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-valuehealth} -d ${POSTGRES_DB:-valuehealth}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db-init:
+    build: .
+    command: ["python", "-m", "db.init"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-valuehealth}:${POSTGRES_PASSWORD:-localdev}@db:5432/${POSTGRES_DB:-valuehealth}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    environment:
+      APP_MODEL_VERSION: ${APP_MODEL_VERSION:-local-model}
+      GIT_SHA: ${GIT_SHA:-unknown}
+      MODEL_PATH: /workspace/models/pair_model.joblib
+      DATABASE_URL: postgresql://${POSTGRES_USER:-valuehealth}:${POSTGRES_PASSWORD:-localdev}@db:5432/${POSTGRES_DB:-valuehealth}
+    volumes:
+      - ./models:/workspace/models:ro
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/workbench.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
