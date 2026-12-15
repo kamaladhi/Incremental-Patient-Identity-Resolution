@@ -1,4 +1,6 @@
-# Patient Identity Workbench
+# Incremental-Patient-Identity-Resolution
+
+
 
 A local, source-aware patient-record matching workbench for the ValueHealth AI Track E hackathon. It uses seeded synthetic records, multi-pass candidate blocking, interpretable pair features, a small local classifier, cautious cluster grouping, PostgreSQL persistence, and a review workbench. No external matching API or pretrained language model is used.
 
